@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<title>ROBO 03</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#040711;color:#eafaff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+:root{--cyan:#6df5ff;--blue:#278cff}
+.app{height:100dvh;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(13px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 43%,#183a66 0%,#0b1b36 33%,#050a18 68%,#03050c 100%);position:relative;overflow:hidden}
+.app:before{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(#64b9ff22 1px,transparent 1px),linear-gradient(90deg,#64b9ff22 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse,#000,transparent 75%);pointer-events:none}
+header{width:100%;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:11px;letter-spacing:2.5px;color:#9db9dc}
+.brand{font-weight:900;font-size:15px;color:#e8fbff;letter-spacing:3px}.brand span{color:var(--cyan)}
+.status{display:flex;align-items:center;gap:7px}.led{width:7px;height:7px;border-radius:50%;background:#4ee6a0;box-shadow:0 0 12px #4ee6a0}.status.off .led{background:#8191a8;box-shadow:none}
+.stage{width:min(96vw,610px);aspect-ratio:1.08;position:relative;display:grid;place-items:center;flex:1;min-height:0;max-height:62vh}
+.halo{position:absolute;width:94%;height:94%;border:1px solid #5fcfff22;border-radius:50%;box-shadow:0 0 80px #167dff18,inset 0 0 70px #167dff12;animation:halo 12s linear infinite}
+.halo:before,.halo:after{content:"";position:absolute;inset:8%;border:1px dashed #6aeaff20;border-radius:50%}.halo:after{inset:18%;border-style:solid;opacity:.4}
+@keyframes halo{to{transform:rotate(360deg)}}
+.robot{width:88%;height:80%;position:relative;border:2px solid #4778b0;border-radius:37% 37% 32% 32% / 40% 40% 29% 29%;background:linear-gradient(145deg,#244b79 0%,#122b50 24%,#08172f 67%,#102b4d 100%);box-shadow:0 0 0 7px #0a1930,0 0 0 9px #315a8a,0 0 50px #2e9dff55,inset 0 0 42px #70caff20,0 25px 80px #000b;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15%;overflow:visible;z-index:2}
+.robot:before{content:"";position:absolute;inset:5%;border:1px solid #a5e9ff20;border-radius:inherit;pointer-events:none}
+.ear{position:absolute;top:39%;width:26px;height:70px;background:linear-gradient(#214b7b,#0c1b34);border:2px solid #4778aa;box-shadow:0 0 16px #248cff55;border-radius:10px}.ear.left{left:-28px}.ear.right{right:-28px}
+.eyes{display:flex;gap:clamp(35px,10vw,74px);align-items:center;z-index:3}
+.eye{width:clamp(67px,19vw,112px);height:clamp(83px,23vw,130px);background:linear-gradient(145deg,#e2ffff 0%,#82f5ff 12%,#32c5ff 52%,#246af0 100%);border-radius:48% 48% 42% 42%;box-shadow:0 0 14px #8dfaff,0 0 34px #22baff99,inset 0 -10px 22px #1644a9;position:relative;overflow:hidden;transition:height .16s,border-radius .16s,transform .22s}
+.pupil{position:absolute;width:35%;height:40%;left:32%;top:32%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#163c76 18%,#06132e 75%);box-shadow:0 0 8px #fff8;transition:transform .16s}
+.eye:after{content:"";position:absolute;left:19%;top:14%;width:25%;height:20%;border-radius:50%;background:#fff;opacity:.9}
+.mouth{height:10px;width:76px;border:4px solid var(--cyan);border-top:0;border-radius:0 0 60px 60px;filter:drop-shadow(0 0 8px #55eaff);z-index:3;transition:all .12s}
+.robot.talk .mouth{height:30px;width:42px;border:4px solid var(--cyan);border-radius:48%;background:#126f9b;animation:mouth .18s infinite alternate}
+@keyframes mouth{to{transform:scaleY(.5)}}
+.robot.smile .mouth{height:24px}.robot.surprise .mouth{width:30px;height:36px;border:4px solid var(--cyan);border-radius:50%}
+.robot.blink .eye,.robot.sleep .eye{height:7px;border-radius:30px}.robot.sleep .mouth{height:4px;width:36px;border:0;background:var(--cyan)}
+.cheek{position:absolute;top:62%;height:10px;width:27px;border-radius:50%;background:#ff7eac77;filter:blur(6px)}.cheek.l{left:10%}.cheek.r{right:10%}
+.robot.wink .eye:first-child{height:7px;border-radius:20px}
+.robot.dance{animation:dance .65s ease-in-out 2}
+@keyframes dance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-8deg) translateY(-9px)}75%{transform:rotate(8deg) translateY(-9px)}}
+.robot.fire .eye{box-shadow:0 0 18px #fff,0 0 45px #54eaff,0 0 75px #168cff}
+.laser{position:absolute;top:43%;width:46vw;max-width:260px;height:10px;opacity:0;z-index:8;pointer-events:none;background:linear-gradient(90deg,#fff,#8ffaff 25%,#2a9dff 75%,transparent);filter:drop-shadow(0 0 8px #54eaff) drop-shadow(0 0 18px #268cff);border-radius:99px}
+.laser.l{right:50%;transform-origin:right center}.laser.r{left:50%;transform-origin:left center}
+.robot.fire .laser{animation:blast .52s ease-out 1}
+@keyframes blast{0%{opacity:0;scale:.05 1}15%{opacity:1;scale:1 1}70%{opacity:1}100%{opacity:0;scale:1.2 .5}}
+.info{z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:43px}
+#caption{font-size:14px;color:#d7efff;text-align:center}.sub{font-size:10px;color:#7899bd;letter-spacing:1px;text-align:center}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,520px);z-index:6}
+button,select{font:inherit;color:#eafaff;background:linear-gradient(180deg,#19375c,#0c1a31);border:1px solid #39618e;border-radius:15px}
+button{min-height:61px;padding:9px 5px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}
+button .ico{font-size:20px}button.primary{background:linear-gradient(180deg,#147ba7,#10416e);border-color:#55dfff}button.active{border-color:#66efbb;box-shadow:0 0 16px #3be4a533}
+button:active{transform:scale(.97)}
+.bottom{display:flex;align-items:center;gap:8px;width:min(100%,520px);margin-top:8px;z-index:6}
+select{flex:1;min-width:0;padding:9px;font-size:11px;background:#0c1a31}
+#voiceTest{min-height:37px;padding:8px 12px;flex-direction:row;font-size:11px}
+.hint{font-size:9px;color:#718baa;line-height:1.4;text-align:center;max-width:500px;margin-top:7px;z-index:5}
+video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.startup{z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,520px)}
+.startBtn{min-height:54px;width:100%;max-width:330px;font-size:15px;letter-spacing:1px;border-radius:18px}
+.startup.hidden{display:none}
+#hint{min-height:22px}
+
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">ROBO <span>03</span></div><div class="status" id="status"><i class="led"></i><span id="statusText">READY</span></div></header>
+<video id="camera" autoplay playsinline muted></video>
+<section class="stage">
+ <div class="halo"></div>
+ <div class="robot smile" id="robot">
+  <i class="ear left"></i><i class="ear right"></i>
+  <div class="eyes"><div class="eye"><i class="pupil"></i></div><div class="eye"><i class="pupil"></i></div></div>
+  <div class="mouth"></div><i class="cheek l"></i><i class="cheek r"></i>
+  <i class="laser l"></i><i class="laser r"></i>
+ </div>
+</section>
+<div class="info"><div id="caption">Hey! I'm Robo. Look at my new face!</div><div class="sub" id="sub">VOICE OFF · CAMERA OFF</div></div>
+<div class="startup" id="startup">
+ <button class="primary startBtn" id="startRobo">⚡ Start Robo</button>
+ <div class="hint">Tap once to allow camera and microphone. After that, Robo listens and acts automatically while this page stays open.</div>
+</div>
+<div class="hint" id="hint">ROBO IS WAITING FOR STARTUP PERMISSIONS</div>
+</main>
+<script>
+const robot=document.getElementById('robot'),caption=document.getElementById('caption'),sub=document.getElementById('sub'),camera=document.getElementById('camera');
+let stream=null,recognition=null,listening=false,voices=[],idleTimer=null;
+const setStatus=s=>document.getElementById('statusText').textContent=s;
+function expression(x){robot.className='robot '+x}
+function refreshSub(){sub.textContent=listening?'MIC ON · CAMERA ON':'READY'}
+function getVoices(){
+ if(!('speechSynthesis'in window))return;
+ voices=speechSynthesis.getVoices();
+}
+if('speechSynthesis'in window){getVoices();speechSynthesis.onvoiceschanged=getVoices}
+function bestVoice(){
+ getVoices();
+ const ranked=[
+  /Google.*Hindi|Hindi.*Google/i,
+  /Microsoft.*Swara|Swara/i,
+  /Google.*English.*India|English.*India/i,
+  /Microsoft.*Neural/i,
+  /hi-IN/i,
+  /en-IN/i,
+  /en-US/i,
+  /en-GB/i
+ ];
+ for(const pattern of ranked){const found=voices.find(v=>pattern.test(v.name+' '+v.lang));if(found)return found}
+ return voices.find(v=>/^hi/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||voices[0]||null;
+}
+function speak(text,exp='smile'){
+ caption.textContent=text;expression('talk');
+ if(!('speechSynthesis'in window)){expression(exp);return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text),v=bestVoice();
+ if(v)u.voice=v;
+ u.lang=v?.lang||'hi-IN';u.rate=.91;u.pitch=1.04;u.volume=1;
+ u.onend=()=>expression(exp);u.onerror=()=>expression(exp);
+ speechSynthesis.speak(u);
+}
+function fire(){
+ caption.textContent='Pew pew! Cartoon eye beams!';expression('fire');
+ if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Pew pew!');const v=bestVoice();if(v)u.voice=v;u.rate=1;u.pitch=1.15;speechSynthesis.speak(u)}
+ setTimeout(()=>expression('smile'),650);
+}
+function blink(){if(!robot.classList.contains('talk')&&!robot.classList.contains('fire')&&!robot.classList.contains('sleep')){robot.classList.add('blink');setTimeout(()=>robot.classList.remove('blink'),170)}}
+setInterval(blink,3000);
+document.addEventListener('pointermove',e=>{
+ const r=robot.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;
+ robot.querySelectorAll('.pupil').forEach(p=>p.style.transform=`translate(${Math.max(-9,Math.min(9,dx*20))}px,${Math.max(-8,Math.min(8,dy*16))}px)`);
+});
+function autoAct(){
+ if(listening && !speechSynthesis?.speaking && !robot.classList.contains('fire')){
+  const n=Math.random();
+  if(n<.42)blink();
+  else if(n<.7){expression('smile');}
+  else {expression('wink');setTimeout(()=>expression('smile'),700)}
+ }
+}
+function handleSpeech(heard){
+ const t=heard.toLowerCase();
+ caption.textContent='You: '+heard;
+ if(/(laser|fire|shoot|pew|goli|goliya)/.test(t)){fire();return}
+ if(/(dance|naach)/.test(t)){expression('dance');caption.textContent='Dance mode!';setTimeout(()=>expression('smile'),1400);return}
+ if(/(sleep|so jao)/.test(t)){expression('sleep');caption.textContent='Zzz...';return}
+ if(/(wake|utho|jaag)/.test(t)){speak('I am awake!');return}
+ if(/(hello|hi|namaste|kaise ho)/.test(t)){speak('Hello! Main Robo hoon. Bolo, kya karna hai?');return}
+ if(/(smile|hanso|haso)/.test(t)){speak('Okay! Big smile!', 'smile');return}
+ if(/(wink|aankh)/.test(t)){expression('wink');setTimeout(()=>expression('smile'),900);return}
+ if(/(stop|quiet|chup)/.test(t)){speechSynthesis?.cancel();expression('smile');caption.textContent='Okay, I am quiet.';return}
+ speak('Maine suna: '+heard);
+}
+function startListening(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){caption.textContent='Voice recognition needs Chrome on Android.';setStatus('VOICE NOT SUPPORTED');return}
+ listening=true;refreshSub();setStatus('LISTENING');
+ const rec=new SR();recognition=rec;rec.lang='hi-IN';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=1;
+ rec.onresult=e=>{const heard=e.results[e.results.length-1][0].transcript.trim();if(heard)handleSpeech(heard)};
+ rec.onerror=e=>{
+  if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;setStatus('MIC PERMISSION BLOCKED');caption.textContent='Microphone permission blocked. Allow it in browser settings.'}
+  else if(e.error!=='no-speech')setStatus('MIC RECONNECTING');
+ };
+ rec.onend=()=>{if(listening){setTimeout(()=>{try{rec.start()}catch(e){}},350)}};
+ try{rec.start()}catch(e){listening=false;setStatus('MIC START FAILED')}
+}
+async function startRobo(){
+ const btn=document.getElementById('startRobo');
+ btn.disabled=true;btn.textContent='Starting…';
+ if(!navigator.mediaDevices?.getUserMedia){
+  caption.textContent='Camera needs a secure HTTPS page or installed Android app.';
+  btn.disabled=false;btn.textContent='⚡ Start Robo';return;
+ }
+ try{
+  // Camera permission and stream are started from this single user gesture.
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+  camera.srcObject=stream;
+  document.getElementById('startup').classList.add('hidden');
+  document.getElementById('hint').textContent='ROBO ACTIVE · SPEAK NATURALLY';
+  caption.textContent='Main ready hoon! Mujhse baat karo.';
+  expression('smile');refreshSub();setStatus('STARTING MIC');
+  startListening();
+  idleTimer=setInterval(autoAct,2600);
+  speak('Hello! Main Robo hoon. Ab bolo!', 'smile');
+ }catch(e){
+  caption.textContent='Camera permission allow karo. HTTPS page par kholkar Start Robo dabao.';
+  btn.disabled=false;btn.textContent='⚡ Start Robo';setStatus('PERMISSION NEEDED');
+ }
+}
+document.getElementById('startRobo').onclick=startRobo;
+window.addEventListener('pagehide',()=>{
+ listening=false;if(recognition){try{recognition.stop()}catch(e){}}
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+});
+</script>
+</body></html>
